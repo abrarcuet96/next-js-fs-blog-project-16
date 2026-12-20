@@ -15,7 +15,7 @@ function formatDate(value) {
   });
 }
 
-export default function BlogsTable({ blogs, onEdit, onDelete }) {
+export default function BlogsTable({ blogs, onView, onEdit, onDelete }) {
   const columns = useMemo(
     () => [
       {
@@ -81,6 +81,13 @@ export default function BlogsTable({ blogs, onEdit, onDelete }) {
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
+              onClick={() => onView(row.original)}
+              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              View
+            </button>
+            <button
+              type="button"
               onClick={() => onEdit(row.original)}
               className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
             >
@@ -97,7 +104,7 @@ export default function BlogsTable({ blogs, onEdit, onDelete }) {
         ),
       },
     ],
-    [onEdit, onDelete],
+    [onView, onEdit, onDelete],
   );
 
   const table = useReactTable({

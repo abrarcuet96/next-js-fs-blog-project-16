@@ -4,6 +4,7 @@ import { useState } from "react";
 import BlogsTable from "@/components/blogs/BlogsTable";
 import BlogFormModal from "@/components/blogs/BlogFormModal";
 import DeleteBlogModal from "@/components/blogs/DeleteBlogModal";
+import ViewBlogModal from "@/components/blogs/ViewBlogModal";
 import { useBlogs } from "@/hooks/useBlogQueries";
 
 function TableSkeleton() {
@@ -22,6 +23,7 @@ function TableSkeleton() {
 export default function BlogsView() {
   const { data: blogs, isLoading, isError, error } = useBlogs({ mine: true });
   const [formModal, setFormModal] = useState(null);
+  const [viewingBlog, setViewingBlog] = useState(null);
   const [deletingBlog, setDeletingBlog] = useState(null);
 
   return (
@@ -55,6 +57,7 @@ export default function BlogsView() {
       {!isLoading && !isError && (
         <BlogsTable
           blogs={blogs ?? []}
+          onView={(blog) => setViewingBlog(blog)}
           onEdit={(blog) => setFormModal({ blog })}
           onDelete={(blog) => setDeletingBlog(blog)}
         />
@@ -66,6 +69,11 @@ export default function BlogsView() {
           onClose={() => setFormModal(null)}
         />
       )}
+
+      <ViewBlogModal
+        blog={viewingBlog}
+        onClose={() => setViewingBlog(null)}
+      />
 
       <DeleteBlogModal
         blog={deletingBlog}
