@@ -26,6 +26,10 @@ const blogSchema = new mongoose.Schema(
       type: [{ type: String, trim: true, lowercase: true }],
       default: [],
     },
+    is_liked: {
+      type: Boolean,
+      default: true,
+    },
   },
   { timestamps: true },
 );

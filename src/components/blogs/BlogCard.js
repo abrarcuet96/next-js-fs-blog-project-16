@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { useLikeBlog } from "@/hooks/useBlogQueries";
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString("en-US", {
@@ -15,6 +17,12 @@ export default function BlogCard({ blog }) {
   const [canExpand, setCanExpand] = useState(false);
   const contentRef = useRef(null);
   const authorName = blog.author?.name ?? "Unknown";
+  const isLiked = blog.is_liked ?? true;
+  const likeMutation = useLikeBlog();
+
+  function handleToggleLike() {
+    likeMutation.mutate({ id: blog.id, is_liked: !isLiked });
+  }
 
   useEffect(() => {
     const element = contentRef.current;
@@ -86,6 +94,28 @@ export default function BlogCard({ blog }) {
           {expanded ? "Show Less" : "See More"}
         </button>
       )}
+
+      <div className="mt-3 flex justify-end">
+        <button
+          type="button"
+          onClick={handleToggleLike}
+          disabled={likeMutation.isPending}
+          aria-pressed={isLiked}
+          aria-label={isLiked ? "Dislike blog" : "Like blog"}
+          className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+            isLiked
+              ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-600"
+              : "border-red-200 bg-red-50 text-red-600 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+          }`}
+        >
+          {isLiked ? (
+            <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ThumbsDown className="h-4 w-4" aria-hidden="true" />
+          )}
+          {isLiked ? "Liked" : "Disliked"}
+        </button>
+      </div>
     </article>
   );
 }

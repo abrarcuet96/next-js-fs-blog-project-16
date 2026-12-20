@@ -36,6 +36,15 @@ export async function updateBlog(id, payload) {
   return handleResponse(response);
 }
 
+export async function updateBlogLike(id, is_liked) {
+  const response = await fetch(`/api/blogs/${id}/like`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ is_liked }),
+  });
+  return handleResponse(response);
+}
+
 export async function deleteBlog(id) {
   const response = await fetch(`/api/blogs/${id}`, {
     method: "DELETE",

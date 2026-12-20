@@ -38,6 +38,10 @@ export const updateBlogSchema = z.object({
   tags: tagListSchema.transform(normalizeTags).optional(),
 });
 
+export const updateBlogLikeSchema = z.object({
+  is_liked: z.boolean({ error: "is_liked must be a boolean." }),
+});
+
 const splitTags = (value) =>
   value
     .split(",")

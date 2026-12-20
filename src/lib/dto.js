@@ -14,6 +14,7 @@ export function toBlogDTO(blog) {
     title: blog.title,
     body: blog.body,
     tags: blog.tags,
+    is_liked: blog.is_liked ?? true,
     author: toAuthorDTO(blog.author),
     createdAt: blog.createdAt,
     updatedAt: blog.updatedAt,
