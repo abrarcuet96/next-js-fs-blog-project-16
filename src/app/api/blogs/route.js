@@ -8,10 +8,10 @@ import { successResponse, errorResponse } from "@/lib/api-response";
 export async function GET(request) {
   try {
     const mine = request.nextUrl.searchParams.get("mine") === "true";
+    const session = await verifySession();
 
     let filter = {};
     if (mine) {
-      const session = await verifySession();
       if (!session) {
         return errorResponse("Not authenticated", 401);
       }
@@ -22,9 +22,13 @@ export async function GET(request) {
 
     const blogs = await Blog.find(filter)
       .sort({ createdAt: -1 })
-      .populate("author", "name");
+      .populate("author", "name")
+      .populate("comments.comment_writer", "name");
 
-    return successResponse({ blogs: blogs.map(toBlogDTO) });
+    const viewerId = session?.userId ?? null;
+    return successResponse({
+      blogs: blogs.map((blog) => toBlogDTO(blog, viewerId)),
+    });
   } catch (error) {
     console.error("[blogs/list]", error);
     return errorResponse("Something went wrong. Please try again.", 500);
@@ -54,7 +58,7 @@ export async function POST(request) {
     const blog = await Blog.create({ ...parsed.data, author: session.userId });
     await blog.populate("author", "name");
 
-    return successResponse({ blog: toBlogDTO(blog) }, 201);
+    return successResponse({ blog: toBlogDTO(blog, session.userId) }, 201);
   } catch (error) {
     console.error("[blogs/create]", error);
     return errorResponse("Something went wrong. Please try again.", 500);

@@ -36,14 +36,20 @@ export async function GET(request, { params }) {
     const idError = validateId(id);
     if (idError) return idError;
 
+    const session = await verifySession();
+
     await connectDB();
 
-    const blog = await Blog.findById(id).populate("author", "name");
+    const blog = await Blog.findById(id)
+      .populate("author", "name")
+      .populate("comments.comment_writer", "name");
     if (!blog) {
       return errorResponse("Blog not found", 404);
     }
 
-    return successResponse({ blog: toBlogDTO(blog) });
+    return successResponse({
+      blog: toBlogDTO(blog, session?.userId ?? null),
+    });
   } catch (error) {
     console.error("[blogs/detail]", error);
     return errorResponse("Something went wrong. Please try again.", 500);
@@ -87,9 +93,12 @@ export async function PATCH(request, { params }) {
 
     Object.assign(blog, data);
     await blog.save();
-    await blog.populate("author", "name");
+    await blog.populate([
+      { path: "author", select: "name" },
+      { path: "comments.comment_writer", select: "name" },
+    ]);
 
-    return successResponse({ blog: toBlogDTO(blog) });
+    return successResponse({ blog: toBlogDTO(blog, session.userId) });
   } catch (error) {
     console.error("[blogs/update]", error);
     return errorResponse("Something went wrong. Please try again.", 500);

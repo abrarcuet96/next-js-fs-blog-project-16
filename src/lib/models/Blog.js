@@ -1,5 +1,23 @@
 import mongoose from "mongoose";
 
+const commentSchema = new mongoose.Schema(
+  {
+    comment_body: {
+      type: String,
+      required: [true, "Comment is required"],
+      trim: true,
+      minlength: [1, "Comment is required"],
+      maxlength: [1000, "Comment must be at most 1000 characters long"],
+    },
+    comment_writer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+  },
+  { timestamps: true },
+);
+
 const blogSchema = new mongoose.Schema(
   {
     title: {
@@ -26,14 +44,26 @@ const blogSchema = new mongoose.Schema(
       type: [{ type: String, trim: true, lowercase: true }],
       default: [],
     },
-    is_liked: {
-      type: Boolean,
-      default: true,
+    liked_by: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+      default: [],
+    },
+    disliked_by: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+      default: [],
+    },
+    comments: {
+      type: [commentSchema],
+      default: [],
     },
   },
   { timestamps: true },
 );
 
-const Blog = mongoose.models.Blog || mongoose.model("Blog", blogSchema);
+if (mongoose.models.Blog) {
+  delete mongoose.models.Blog;
+}
+
+const Blog = mongoose.model("Blog", blogSchema);
 
 export default Blog;

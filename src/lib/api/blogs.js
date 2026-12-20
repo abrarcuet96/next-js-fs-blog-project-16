@@ -45,6 +45,15 @@ export async function updateBlogLike(id, is_liked) {
   return handleResponse(response);
 }
 
+export async function addBlogComment(id, comment_body) {
+  const response = await fetch(`/api/blogs/${id}/comments`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ comment_body }),
+  });
+  return handleResponse(response);
+}
+
 export async function deleteBlog(id) {
   const response = await fetch(`/api/blogs/${id}`, {
     method: "DELETE",

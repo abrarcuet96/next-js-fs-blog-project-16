@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
+import toast from "react-hot-toast";
+import BlogComments from "@/components/blogs/BlogComments";
 import { useLikeBlog } from "@/hooks/useBlogQueries";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString("en-US", {
@@ -17,11 +20,20 @@ export default function BlogCard({ blog }) {
   const [canExpand, setCanExpand] = useState(false);
   const contentRef = useRef(null);
   const authorName = blog.author?.name ?? "Unknown";
-  const isLiked = blog.is_liked ?? true;
+  const isLiked = blog.is_liked === true;
+  const isDisliked = blog.is_liked === false;
+  const likeCount = blog.like_count ?? 0;
+  const dislikeCount = blog.dislike_count ?? 0;
   const likeMutation = useLikeBlog();
+  const { data: user } = useCurrentUser();
 
-  function handleToggleLike() {
-    likeMutation.mutate({ id: blog.id, is_liked: !isLiked });
+  function handleVote(is_liked) {
+    if (!user) {
+      toast.error("Please log in to like or dislike blogs");
+      return;
+    }
+
+    likeMutation.mutate({ id: blog.id, is_liked });
   }
 
   useEffect(() => {
@@ -95,27 +107,42 @@ export default function BlogCard({ blog }) {
         </button>
       )}
 
-      <div className="mt-3 flex justify-end">
+      <div className="mt-3 flex items-center justify-end gap-2">
         <button
           type="button"
-          onClick={handleToggleLike}
+          onClick={() => handleVote(true)}
           disabled={likeMutation.isPending}
           aria-pressed={isLiked}
-          aria-label={isLiked ? "Dislike blog" : "Like blog"}
+          aria-label={`Like blog, ${likeCount} likes`}
+          title={user ? "Like" : "Log in to like"}
           className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
             isLiked
               ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-500 dark:hover:bg-blue-600"
-              : "border-red-200 bg-red-50 text-red-600 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+              : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
           }`}
         >
-          {isLiked ? (
-            <ThumbsUp className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <ThumbsDown className="h-4 w-4" aria-hidden="true" />
-          )}
-          {isLiked ? "Liked" : "Disliked"}
+          <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+          <span>{likeCount}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleVote(false)}
+          disabled={likeMutation.isPending}
+          aria-pressed={isDisliked}
+          aria-label={`Dislike blog, ${dislikeCount} dislikes`}
+          title={user ? "Dislike" : "Log in to dislike"}
+          className={`flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+            isDisliked
+              ? "border-red-200 bg-red-50 text-red-600 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+              : "border-zinc-300 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          }`}
+        >
+          <ThumbsDown className="h-4 w-4" aria-hidden="true" />
+          <span>{dislikeCount}</span>
         </button>
       </div>
+
+      <BlogComments blog={blog} />
     </article>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -24,6 +25,7 @@ function applyServerErrors(result, setError, setFormError) {
 
 export function useAuthForm({ schema, endpoint, defaultValues = {} }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [formError, setFormError] = useState(null);
 
   const { register, handleSubmit, setError, formState } = useForm({
@@ -48,6 +50,8 @@ export function useAuthForm({ schema, endpoint, defaultValues = {} }) {
         return;
       }
 
+      queryClient.setQueryData(["currentUser"], result.data.user);
+      queryClient.invalidateQueries({ queryKey: ["blogs"] });
       router.push("/dashboard");
       router.refresh();
     } catch {

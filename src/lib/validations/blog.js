@@ -42,6 +42,14 @@ export const updateBlogLikeSchema = z.object({
   is_liked: z.boolean({ error: "is_liked must be a boolean." }),
 });
 
+export const addBlogCommentSchema = z.object({
+  comment_body: z
+    .string()
+    .trim()
+    .min(1, { error: "Comment is required." })
+    .max(1000, { error: "Comment must be at most 1000 characters long." }),
+});
+
 const splitTags = (value) =>
   value
     .split(",")

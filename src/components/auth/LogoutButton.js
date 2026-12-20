@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function LogoutButton() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isPending, startTransition] = useTransition();
 
   function handleLogout() {
@@ -14,6 +16,8 @@ export default function LogoutButton() {
       } catch {
         // Even if the request fails, clear local state and leave.
       } finally {
+        queryClient.setQueryData(["currentUser"], null);
+        queryClient.invalidateQueries({ queryKey: ["blogs"] });
         router.push("/login");
         router.refresh();
       }
